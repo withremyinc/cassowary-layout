@@ -37,6 +37,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "bench": "pnpm run build && node scripts/bench.mjs",
+    "bench:kiwi": "pnpm run build && node scripts/bench-vs-kiwi.mjs",
     "prepublishOnly": "npm run build"
   },
   "author": "Michael Bullington <michael@withremy.com>",
@@ -54,6 +55,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@lume/kiwi": "^0.4.4",
     "tsdown": "^0.21.7",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

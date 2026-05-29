@@ -14,3 +14,4 @@ All notable changes to this project will be documented in this file.
 - Fluent expression API on `Variable`, `Term`, and `Expression`, plus `eq` / `le` / `ge` free functions.
 - Standard strength constants (`REQUIRED`, `STRONG`, `MEDIUM`, `WEAK`) and the `strength` helper.
 - Typed error classes extending `CassowaryError`.
+- Benchmarks: `pnpm bench` (deterministic layout workload) and `pnpm bench:kiwi` (head-to-head comparison against `@lume/kiwi`, verifying identical layouts).

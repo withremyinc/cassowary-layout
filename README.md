@@ -10,6 +10,7 @@ An ergonomic TypeScript implementation of the [Cassowary](https://constraints.cs
 - Node 18+
 - Zero runtime dependencies
 - Incremental dual-simplex solver with edit variables and priorities
+- Consistently faster than [`kiwi`](https://github.com/nucleic/kiwi) on the same problem (see [Benchmarks](#benchmarks))
 - Ergonomic, JavaScript-friendly expression API
 
 Cassowary is useful for layout systems and any problem that needs linear constraints with priorities. Required constraints must always hold; weaker constraints can be violated when the full system cannot satisfy every preference.
@@ -129,6 +130,26 @@ const custom = strength.create(1, 0, 500, 1);
 
 Errors are typed classes such as `DuplicateConstraintError`, `UnsatisfiableConstraintError`, and `UnknownEditVariableError`, all extending `CassowaryError`.
 
+## Benchmarks
+
+The solver is consistently faster than [`@lume/kiwi`](https://github.com/lume/kiwi) (the maintained JavaScript port of the C++ `kiwi`) on the same problem — and produces the **identical** layout.
+
+The workload builds a resizable row of 120 boxes (602 constraints) and then repeatedly suggests a new window width, re-solving each time. Both solvers are driven through the exact same constraints and edits; the checksum of all box positions is identical, so this is also a correctness cross-check.
+
+| Scenario | cassowary-layout | @lume/kiwi | Speedup |
+| --- | --- | --- | --- |
+| Build (120 boxes, 602 constraints) | ~8.1 ms | ~12.0 ms | **~1.5×** |
+| Per-frame edits (re-solve + read every frame) | ~20 µs/edit (~50k/s) | ~31 µs/edit (~32k/s) | **~1.5×** |
+| Batched edits (suggest many, read once) | ~1.9 µs/edit (~520k/s) | ~28 µs/edit (~35k/s) | **~15×** |
+
+The batched case is dramatically faster because `suggestValue()` is lazy: it records the requested value and the system is solved once on the next read (`fetchChanges()` / `getValue()`), collapsing many edits into a single dual-simplex pass. `kiwi` re-solves on every `suggestValue()`. For a per-frame UI loop that reads results each frame, the ~1.5× advantage applies; for batch layout passes, the gap is an order of magnitude.
+
+Numbers above are medians from `pnpm bench:kiwi` on Node 24 (Apple Silicon) and are illustrative — run it on your own hardware:
+
+```bash
+pnpm bench:kiwi
+```
+
 ## Development
 
 ```bash
@@ -138,10 +159,11 @@ pnpm test
 pnpm build
 ```
 
-Run the benchmark (builds the package, then runs a deterministic layout workload against `dist/`):
+Run the benchmarks (each builds the package first, then runs against `dist/`):
 
 ```bash
-pnpm bench
+pnpm bench       # deterministic layout workload with smoke thresholds
+pnpm bench:kiwi  # head-to-head comparison against @lume/kiwi
 ```
 
 The benchmark drives a resizable row of boxes through many edit-variable suggestions and enforces broad smoke-test thresholds to catch algorithmic regressions without being flaky across machines.
