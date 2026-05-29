@@ -1,0 +1,61 @@
+{
+  "name": "@withremyinc/cassowary-layout",
+  "version": "0.1.0",
+  "description": "An ergonomic TypeScript implementation of the Cassowary linear constraint solving algorithm, for layout and UI.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "cassowary",
+    "constraint",
+    "constraint-solver",
+    "simplex",
+    "layout",
+    "ui",
+    "kiwi",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bench": "pnpm run build && node scripts/bench.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "author": "Michael Bullington <michael@withremy.com>",
+  "license": "MIT",
+  "packageManager": "pnpm@10.8.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/withremyinc/cassowary-layout.git"
+  },
+  "homepage": "https://github.com/withremyinc/cassowary-layout#readme",
+  "bugs": {
+    "url": "https://github.com/withremyinc/cassowary-layout/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "tsdown": "^0.21.7",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
